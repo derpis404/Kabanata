@@ -367,6 +367,12 @@ let tbrSet = new Set(
 let cartList = Array.isArray(savedCart) ? savedCart : [
   { id: "gasp", title: "The End Comes Without a Gasp", price: 495 }
 ];
+cartList = cartList.map(item => {
+  const book = booksData.find(book => book.id === item.id);
+  return book && !item.image ? { ...item, image: book.image } : item;
+});
+saveStoredData("kabanata_cart", cartList);
+// add to cart fix
 
 // Restore previously posted book reviews
 const storedReviews = loadStoredData("kabanata_reviews", {});
@@ -656,8 +662,9 @@ function addToCart(bookId) {
   const book = getBookById(bookId);
   if (!book) return;
 
+  //add to cart fix
   if (!cartList.some(item => item.id === bookId)) {
-    cartList.push({ id: book.id, title: book.title, price: book.price });
+    cartList.push({ id: book.id, title: book.title, author: book.author, image: book.image, price: book.price });
     showToast(`Added "${book.title}" (₱${book.price}) to Cart!`);
   } else {
     showToast(`"${book.title}" is already in your Cart.`);
@@ -674,6 +681,7 @@ function openShelfDrawer() {
   const tbrBooks = Array.from(tbrSet).map(id => getBookById(id)).filter(Boolean);
   const cartTotal = cartList.reduce((sum, item) => sum + item.price, 0);
 
+  // add to cart fix: checkout.hml
   body.innerHTML = `
     <h3 style="font-size: 1rem; color: var(--spiced-wine); margin-bottom: 0.65rem;">🛒 Shopping Cart (${cartList.length})</h3>
     ${cartList.length === 0 ? '<p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.25rem;">No items in cart yet.</p>' : `
@@ -689,7 +697,8 @@ function openShelfDrawer() {
         `).join('')}
       </div>
       <div style="font-weight:700; font-size:0.95rem; margin-bottom:1.5rem; text-align:right;">Total: ₱${cartTotal}.00</div>
-    `}
+      <a href="checkout.html" class="drawer-checkout-btn">Proceed to Checkout →</a>
+    `} 
 
     <h3 style="font-size: 1rem; color: var(--spiced-wine); margin-bottom: 0.65rem; border-top: 1px solid var(--border-soft); padding-top: 1rem;">🔖 To-Be-Read (TBR) Shelf (${tbrBooks.length})</h3>
     ${tbrBooks.length === 0 ? '<p style="font-size:0.85rem; color:var(--text-muted);">Your TBR shelf is empty.</p>' : `
